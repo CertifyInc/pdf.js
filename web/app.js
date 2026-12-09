@@ -969,23 +969,26 @@ const PDFViewerApplication = {
     }
 
     if (typeof PDFJSDev === "undefined" || PDFJSDev.test("GENERIC")) {
-      const fileInput = (this._openFileInput = document.createElement("input"));
-      fileInput.id = "fileInput";
-      fileInput.hidden = true;
-      fileInput.type = "file";
-      fileInput.value = null;
-      document.body.append(fileInput);
+      const fileInput = (this._openFileInput =
+        appConfig.openFileInput || document.getElementById("fileInput"));
+      if (fileInput) {
+        fileInput.value = null;
 
-      fileInput.addEventListener("change", function (evt) {
-        const { files } = evt.target;
-        if (!files?.length) {
-          return;
-        }
-        eventBus.dispatch("fileinputchange", {
-          source: this,
-          fileInput: evt.target,
-        });
-      });
+        fileInput.addEventListener(
+          "change",
+          function (evt) {
+            const { files } = evt.target;
+            if (!files?.length) {
+              return;
+            }
+            eventBus.dispatch("fileinputchange", {
+              source: this,
+              fileInput: evt.target,
+            });
+          },
+          { signal: this._globalAbortController?.signal }
+        );
+      }
 
       // Enable dragging-and-dropping a new PDF file onto the viewerContainer.
       appConfig.mainContainer.addEventListener("dragover", function (evt) {
