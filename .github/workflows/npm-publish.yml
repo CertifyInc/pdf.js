@@ -7,6 +7,11 @@ on:
         required: true
         type: string
         description: 'The version to bump the package to'
+      tag:
+        required: false
+        type: string
+        default: 'latest'
+        description: 'The npm dist-tag to publish under'
 
 jobs:
   publish:
@@ -37,12 +42,15 @@ jobs:
       - name: Bumping Package Version
         run: |
           cd build
-          npm version ${{ github.event.inputs.version }}
+          npm version "$PKG_VERSION"
           cp package.json generic/
+        env:
+          PKG_VERSION: ${{ github.event.inputs.version }}
 
       - name: Publishing Package
         run: |
           cd build/generic
-          npm publish
+          npm publish --tag "$DIST_TAG"
         env:
+          DIST_TAG: ${{ github.event.inputs.tag || 'latest' }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
