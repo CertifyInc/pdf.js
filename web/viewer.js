@@ -346,6 +346,10 @@ function getViewerConfiguration() {
       editorHighlightShowAll: document.getElementById("editorHighlightShowAll"),
     },
     printContainer: document.getElementById("printContainer"),
+    openFileInput:
+      typeof PDFJSDev === "undefined" || PDFJSDev.test("GENERIC")
+        ? document.getElementById("fileInput")
+        : null,
     editorUndoBar: {
       container: document.getElementById("editorUndoBar"),
       message: document.getElementById("editorUndoBarMessage"),
